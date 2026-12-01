@@ -1,66 +1,38 @@
-
-pipeline {
-    agent any
-
-    stages {
-        stage('Build') {
-            steps {
-                echo 'Starting the build process'
-                bat 'python --version'
-                bat 'python -m pip install -r requirements.txt'
-                bat 'python app.py'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                echo 'Running unit tests'
-                bat 'python -m pytest -v'
-            }
-        }
-    }
-
-    post {
 pipeline {
     agent any
 
     environment {
-        PYTHON = 'C:\\Users\\mnb10\\AppData\\Local\\Programs\\Python\\Python315\\python.exe'
+        IMAGE_NAME = "nawalsel/jenkins-cicd-project"
+        DOCKER_EXE = "CHEMIN_DOCKER_EXE"
     }
 
     stages {
-        stage('Build') {
+        stage('Checkout') {
             steps {
-                echo 'Starting the build process'
-                bat '"%PYTHON%" --version'
-                bat '"%PYTHON%" -m pip install -r requirements.txt'
-                bat '"%PYTHON%" app.py'
+                echo 'Code recupere depuis GitHub avec succes.'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat "\"%DOCKER_EXE%\" build -t %IMAGE_NAME%:%BUILD_NUMBER% ."
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running unit tests'
-                bat '"%PYTHON%" -m pytest -v'
+                bat "\"%DOCKER_EXE%\" run --rm %IMAGE_NAME%:%BUILD_NUMBER% pytest"
             }
         }
-    }
 
-    post {
-        success {
-            echo 'CI Pipeline completed successfully!'
-        }
-        failure {
-            echo 'CI Pipeline failed!'
-        }
-    }
-}
-
-        success {
-            echo 'CI Pipeline completed successfully!'
-        }
-        failure {
-            echo 'CI Pipeline failed!'
+        stage('Deploy') {
+            steps {
+                bat """
+                "%DOCKER_EXE%" stop tp-python-app || exit 0
+                "%DOCKER_EXE%" rm tp-python-app || exit 0
+                "%DOCKER_EXE%" run -d --name tp-python-app -p 5000:5000 %IMAGE_NAME%:%BUILD_NUMBER%
+                """
+            }
         }
     }
 }
