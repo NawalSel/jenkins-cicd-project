@@ -25,13 +25,10 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+      stage('Deploy') {
             steps {
-                bat """
-                "%DOCKER_EXE%" stop tp-python-app || exit 0
-                "%DOCKER_EXE%" rm tp-python-app || exit 0
-                "%DOCKER_EXE%" run -d --name tp-python-app -p 5000:5000 %IMAGE_NAME%:%BUILD_NUMBER%
-                """
+                bat "\"%DOCKER_EXE%\" rm -f tp-python-app >nul 2>&1 || exit 0"
+                bat "\"%DOCKER_EXE%\" run -d --name tp-python-app -p 5000:5000 %IMAGE_NAME%:%BUILD_NUMBER%"
             }
         }
     }
