@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         IMAGE_NAME = "nawalsel/jenkins-cicd-project"
-        DOCKER_EXE = "CHEMIN_DOCKER_EXE"
+        DOCKER_EXE = "C:\\Users\\mnb10\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
